@@ -5,6 +5,12 @@
 <meta name="description" content="양을 움직여 땅을 따먹으면 편지가 열려요.">
 <meta property="og:title" content="땅따먹기 게임 연하장">
 <meta property="og:description" content="양을 움직여 땅을 따먹으면 편지가 열려요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://designhyelin-star.github.io/newyear2027/">
+<meta property="og:image" content="https://designhyelin-star.github.io/newyear2027/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="star.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
@@ -106,10 +112,11 @@ h1{margin:0}h1 img{display:block;height:auto;width:min(84vw,430px);margin:6px 0}
 #paper>img{width:100%;height:100%;display:block;-webkit-mask:linear-gradient(90deg,#0000 2.5%,#000 6.8%,#000 93.2%,#0000 97.5%);mask:linear-gradient(90deg,#0000 2.5%,#000 6.8%,#000 93.2%,#0000 97.5%)}
 @media(max-width:480px){#paper>img{-webkit-mask:none;mask:none}}
 @keyframes rise{0%{opacity:0;transform:translateY(60px) scale(.94)}100%{opacity:1;transform:none}}
-#msg{position:absolute;inset:16% 12% 28.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);gap:4.6cqw}
-#msg p{margin:0;font-size:4.6cqw;line-height:1.6}
+#msg{position:absolute;inset:14.6% 11.5% 27.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);gap:3.6cqw}
+#msg p{margin:0;font-size:4.6cqw;line-height:1.5}
 #msg .year{outline:0;margin:0;font-size:3.8cqw;background:url(pill_long.webp) 50%/100% 100% no-repeat;width:76cqw;height:13.4cqw;line-height:12.6cqw;white-space:nowrap}
 #msg p{font-size:calc(var(--fs,4.8)*1cqw);white-space:pre-line;text-wrap:pretty;max-width:100%}#msg .from{font-size:calc(var(--fs,4.8)*.92cqw)}
+#msg .kao{display:inline-block;white-space:nowrap}
 #msg div{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
 #card .copy{bottom:1.6%;font-size:min(11px,2.7cqw)}
 #msg button{background-image:url(pill_aqua.webp);font-size:16px;width:min(132px,34cqw);height:48px}#msg #again{background-image:url(pill_pink.webp)}
@@ -209,7 +216,8 @@ async function letter(){
     const[iv,box]=LETTERS[id],key=await crypto.subtle.importKey('raw',await sha('key:'+code),'AES-GCM',false,['decrypt']);
     l=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(iv)},key,raw(box))));
   }catch{}
-  $('body').textContent=l.body;$('from').textContent=l.from;$('from').hidden=!l.from;fitLetter();
+  // \u0001...\u0002 사이는 이모티콘: 중간에서 줄이 끊기지 않게 한 덩어리로
+  $('body').replaceChildren(...l.body.split(/\u0001|\u0002/).map((x,i)=>{if(!(i%2))return x;const n=document.createElement('span');n.className='kao';n.textContent=x;return n}));$('from').textContent=l.from;$('from').hidden=!l.from;fitLetter();
 }
 // 편지가 길면 구름 안에 들어갈 때까지 글자를 조금씩 줄인다
 function fitLetter(){
